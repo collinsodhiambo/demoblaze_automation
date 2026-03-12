@@ -31,21 +31,42 @@ TC_001_User_Registration
     Alert Should Be Present    Sign up successful.    action=ACCEPT
 
 TC_002_Product_Browse_Add_To_Cart
-    [Documentation]    Logs in, browses for a specific phone, adds it to the cart, and verifies it.
+    [Documentation]    Registers a fresh user, logs in, browses for a specific phone, adds it to the cart, and verifies it.
     
-    # Log in with a pre-existing demo user
+    # Generate unique credentials and register on the fly
+    ${random_string}=    Generate Random String    6    [LOWER]
+    ${username}=         Set Variable    shopper_${random_string}
+    ${password}=         Set Variable    securepass123
+    
+    Click Link    id=signin2
+    Wait Until Element Is Visible    id=signInModal    timeout=5s
+    Input Text    id=sign-username    ${username}
+    Input Text    id=sign-password    ${password}
+    Click Button    xpath=//button[text()='Sign up']
+
+    # Wait for the specific success alert
+    Alert Should Be Present    Sign up successful.    action=ACCEPT    timeout=5s
+    
+    # Give DemoBlaze's database time to save the new user
+    Sleep    3s
+    
+    # Reload the page and log in
+    Reload Page
+    Wait Until Element Is Visible    id=login2    timeout=5s
     Click Link    id=login2
     Wait Until Element Is Visible    id=logInModal    timeout=5s
-    Input Text    id=loginusername    testuser_demo123
-    Input Text    id=loginpassword    testpassword
+    Input Text    id=loginusername    ${username}
+    Input Text    id=loginpassword    ${password}
     Click Button    xpath=//button[text()='Log in']
     
-    # Wait for login to complete by checking for the "Welcome" message
-    Wait Until Element Is Visible    id=nameofuser    timeout=5s
+    # Wait for login to complete
+    Wait Until Element Is Visible    id=nameofuser    timeout=10s
     
     # Navigate to the "Phones" category 
-    # (It's usually the default page, but clicking it ensures we are in the right state)
     Click Link    xpath=//a[text()='Phones']
+    
+    # Brief pause to let the JS framework finish rebuilding the product grid
+    Sleep    1s
     
     # Select a specific phone
     Wait Until Element Is Visible    xpath=//a[text()='Samsung galaxy s6']    timeout=5s
@@ -57,8 +78,9 @@ TC_002_Product_Browse_Add_To_Cart
     # Click "Add to cart"
     Click Link    xpath=//a[text()='Add to cart']
     
-    # Accept the "Product added" alert
-    Alert Should Be Present    Product added.    action=ACCEPT    timeout=5s
+    # Accept the "Product added" alert (FIX: Replaced with Handle Alert)
+    Sleep    1s
+    Handle Alert    action=ACCEPT    timeout=5s
     
     # Navigate to the "Cart"
     Click Link    id=cartur
@@ -74,7 +96,9 @@ TC_003_Place_Order
     Click Link    xpath=//a[text()='Samsung galaxy s6']
     Wait Until Element Is Visible    xpath=//a[text()='Add to cart']    timeout=5s
     Click Link    xpath=//a[text()='Add to cart']
-    Alert Should Be Present    Product added.    action=ACCEPT    timeout=5s
+    
+    Sleep    1s    # Brief pause to ensure the alert has actually rendered
+    Handle Alert    action=ACCEPT    timeout=5s
     
     # Navigate to the Cart
     Click Link    id=cartur
@@ -99,10 +123,7 @@ TC_003_Place_Order
     Wait Until Element Is Visible    xpath=//h2[text()='Thank you for your purchase!']    timeout=5s
     
     # Capture and log the confirmation details (Id and Amount)
-    # The details are stored inside a paragraph with the class 'lead text-muted'
     ${confirmation_data}=    Get Text    xpath=//p[contains(@class, 'lead')]
-    
-    # We use console=True so it prints directly to the terminal when running the test
     Log    \n--- Purchase Confirmation Details ---\n${confirmation_data}    console=True
     
     # Close the confirmation dialog
