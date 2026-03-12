@@ -1,0 +1,18 @@
+# Robot Framework outputs
+results/
+output.xml
+log.html
+report.html
+*.png
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Browser driver logs
+geckodriver.log
+chromedriver.log
+
+# Virtual environments
+venv/
+.env/
