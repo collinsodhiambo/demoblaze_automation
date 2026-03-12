@@ -65,3 +65,45 @@ TC_002_Product_Browse_Add_To_Cart
     
     # Verify the added product is visible in the cart
     Wait Until Element Is Visible    xpath=//td[text()='Samsung galaxy s6']    timeout=5s
+
+TC_003_Place_Order
+    [Documentation]    Adds an item to the cart, fills out the checkout form, and verifies the purchase confirmation.
+    
+    # Pre-requisite: Quickly add a product to the cart (Guest mode)
+    Wait Until Element Is Visible    xpath=//a[text()='Samsung galaxy s6']    timeout=5s
+    Click Link    xpath=//a[text()='Samsung galaxy s6']
+    Wait Until Element Is Visible    xpath=//a[text()='Add to cart']    timeout=5s
+    Click Link    xpath=//a[text()='Add to cart']
+    Alert Should Be Present    Product added.    action=ACCEPT    timeout=5s
+    
+    # Navigate to the Cart
+    Click Link    id=cartur
+    
+    # Click "Place Order"
+    Wait Until Element Is Visible    xpath=//button[text()='Place Order']    timeout=5s
+    Click Button    xpath=//button[text()='Place Order']
+    
+    # Fill in all required order details (Wait for modal first)
+    Wait Until Element Is Visible    id=orderModal    timeout=5s
+    Input Text    id=name       Test User
+    Input Text    id=country    Kenya
+    Input Text    id=city       Nairobi
+    Input Text    id=card       1234567890123456
+    Input Text    id=month      12
+    Input Text    id=year       2026
+    
+    # Click "Purchase"
+    Click Button    xpath=//button[text()='Purchase']
+    
+    # Verify the "Thank you for your purchase!" message
+    Wait Until Element Is Visible    xpath=//h2[text()='Thank you for your purchase!']    timeout=5s
+    
+    # Capture and log the confirmation details (Id and Amount)
+    # The details are stored inside a paragraph with the class 'lead text-muted'
+    ${confirmation_data}=    Get Text    xpath=//p[contains(@class, 'lead')]
+    
+    # We use console=True so it prints directly to the terminal when running the test
+    Log    \n--- Purchase Confirmation Details ---\n${confirmation_data}    console=True
+    
+    # Close the confirmation dialog
+    Click Button    xpath=//button[text()='OK']
